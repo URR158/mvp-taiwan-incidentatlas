@@ -1,0 +1,812 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>臺灣事故宅地圖</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.1/dist/maplibre-gl.css">
+  <style>
+    @font-face {
+      font-family: "Source Han Serif TW";
+      src: url("./fonts/SourceHanSerifTW-Bold.otf") format("opentype");
+      font-weight: 700;
+      font-display: swap;
+    }
+    .head h1,
+    .case-count b {
+      font-family: "Source Han Serif TW", serif;
+      font-weight: 700;
+    }
+    :root{font-family:Inter,"Noto Sans TC",system-ui,-apple-system,"Segoe UI",sans-serif;color:#1b2634;background:#eef2f5;font-synthesis:none}*{box-sizing:border-box}body{margin:0;height:100vh;overflow:hidden}.app{height:100%;display:grid;grid-template-columns:var(--sidebar-width,390px) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}.side{z-index:500;background:#fff;display:flex;flex-direction:column;box-shadow:5px 0 24px #102a4320;min-width:0;min-height:0}.head{display:flex;align-items:last baseline;justify-content:space-between;gap:12px;padding:24px 22px 16px;background:linear-gradient(140deg,#142b43,#1f4a62);color:white}.eyebrow{margin-bottom:5px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#b9d5de}.head h1{font-size:32px;line-height:1.25;margin:0 0 4px;letter-spacing:.03em}.sub{font-size:12px;color:#c4d3dc}.filters{padding:14px 16px 11px;background:#e7eff4;border-bottom:1px solid #b4c8d4}.search{position:relative}.search input{width:100%;padding:11px 12px 11px 36px;border:1px solid #dfe5e9;border-radius:10px;font:inherit;font-size:13px;outline:none}.search input:focus,select:focus{border-color:#368d94;box-shadow:0 0 0 3px #368d941a}.search:before{content:'⌕';position:absolute;left:12px;top:4px;color:#718290;font-size:24px}.selectors{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px}select,.locate{padding:9px 10px;border:1px solid #dfe5e9;border-radius:9px;background:#fff;color:#364654;font:inherit;font-size:12px}.locate{cursor:pointer;background:#e8f4f2;border-color:#cce6e2;color:#146a67;font-weight:650}.locate:hover{background:#d9eeea}.progress{font-size:11px;color:#48636e;margin-top:9px;min-height:14px}.summary{padding:10px 18px 7px;font-size:11px;color:#7a8994;display:flex;justify-content:space-between}.results{flex:1 1 auto;min-height:0;overflow-y:scroll;overflow-x:hidden;padding:0 10px 14px;scrollbar-gutter:stable;scrollbar-width:thin;scrollbar-color:#9eafb7 #eef2f5}.results::-webkit-scrollbar{width:10px}.results::-webkit-scrollbar-track{background:#eef2f5;border-radius:8px}.results::-webkit-scrollbar-thumb{background:#a7bac3;border:2px solid #eef2f5;border-radius:8px}.results::-webkit-scrollbar-thumb:hover{background:#7f9ca7}.item{padding:12px 11px;border-bottom:1px solid #9db4c2;cursor:pointer;border-radius:8px}.item:hover,.item.active{background:#f2f8f7}.item h3{font-size:13px;line-height:1.45;margin:0 0 6px;color:#203544;font-weight:650}.meta{display:flex;gap:6px;align-items:center;font-size:10px;color:#71818d}.tag{padding:3px 7px;border-radius:99px;background:#edf2f3;color:#526771}.place{margin-top:5px;font-size:11px;color:#74838c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.empty{padding:24px 12px;color:#7b8992;font-size:13px;text-align:center}.mapwrap{position:relative;min-width:0}#map{height:100%;width:100%;background:#dce8e7}.leaflet-popup-content-wrapper{border-radius:13px}.popup{min-width:220px;max-width:280px}.popup h3{font-size:14px;margin:0 0 8px;color:#193449}.popup p{font-size:12px;color:#536773;margin:5px 0;line-height:1.5}.popup a{display:inline-block;margin-top:7px;color:#167b78;font-size:12px;font-weight:650}.pin{display:grid;place-items:center;height:100%;box-sizing:border-box;border-radius:50%;background:#fff;box-shadow:0 1px 4px #172a3c66}.pin img{width:22px;height:22px;display:block}.legend{position:absolute;z-index:400;right:52px;bottom:22px;background:#fffffff5;padding:6px 14px;border:1px solid #d9e4e9;border-radius:10px;box-shadow:0 3px 14px #18344420;font-size:11px;color:#385364;line-height:1.4}.source-heading{font-size:10px;font-weight:700;letter-spacing:.08em;color:#657f8d;padding-bottom:3px;border-bottom:1px solid #dfe8ec;margin-bottom:3px}.source-list{list-style:none;padding:0;margin:0;display:grid;gap:1px}.source-list li{display:flex;align-items:center;gap:7px}.source-list li:before{content:"";width:4px;height:4px;flex:none;background:#46798a;border-radius:50%}.legend i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#be5b58;margin-right:5px}.leaflet-control-attribution{font-size:9px!important}@media(max-width:760px){body{overflow:auto;height:100dvh}.app{height:100dvh;grid-template-columns:1fr;grid-template-rows:45dvh 55dvh}.side{grid-row:2;box-shadow:0 -4px 18px #102a4320}.head{padding:13px 16px 10px}.head h1{font-size:clamp(24px,7vw,30px)}.mapwrap{grid-row:1}.filters{padding:9px 12px 7px}.results{padding:0 8px 10px}}
+    
+  .pin.approx {background:white!important;border:2px dashed #97540a;box-sizing:border-box}
+    .precision {display:block;margin-top:4px;color:#845018;font-size:.78rem}
+    .legend .approx-key {background:white;border:2px dashed #97540a;box-sizing:border-box;margin-left:8px}
+      .tag[data-category="火災"] { background: #bd2028; color: #fff; }
+    .tag[data-category="意外"] { background: #c9efcc; color: #000; }
+    .tag[data-category="他殺"] { background: #000; color: #ffc8dc; }
+    .tag[data-category="自殺"] { background: #16386b; color: #fff; }
+    .tag.tag-unknown { border: 1px solid #9aaeb8; }
+    .case-count{flex:none;text-align:right;white-space:nowrap;font-size:12px;color:#c4d3dc}
+    .case-count b{color:white;font-size:22px;font-variant-numeric:tabular-nums}
+    .cluster-count {display:grid;place-items:center;height:100%;border-radius:50%;background:#205d70;color:white;
+      border:2px solid white;box-sizing:border-box;box-shadow:0 0 0 4px #29708435;font:bold 13px/1 system-ui;}
+    @media (prefers-reduced-motion:no-preference) {
+      .cluster-count,.pin {animation:appear-marker .22s ease-out}
+      @keyframes appear-marker {from {opacity:.2;transform:scale(.65)} to {opacity:1;transform:scale(1)}}
+    }
+    .case-popup .leaflet-popup-content { margin: 12px; }
+    .case-popup .popup { width: min(292px, calc(100vw - 64px)); min-width: 0; max-width: none; max-height: 54vh; overflow: auto; }
+    .popup table { width: 100%; border-spacing: 0; font-size: 12px; line-height: 1.5; color: #253f50; }
+    .popup caption { background: #193c51; color: white; text-align: center; border-radius: 7px 7px 0 0; padding: 9px 22px; font-weight: 700; font-size: 15px; overflow-wrap: anywhere; }
+    .popup th, .popup td { padding: 6px 9px; border-bottom: 1px solid #91aab8; vertical-align: top; text-align: left; }
+    .popup th { width: 5.8em; background: #edf3f5; color: #385563; white-space: nowrap; }
+    .popup td { overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+    .popup .incident-time-value { display: block; }
+    .popup .incident-time-note { display: block; margin-top: 3px; font-size: 10px; line-height: 1.5; color: #657b88; }
+    .popup tr:nth-child(even) td { background: #f7fafb; }
+    .popup td a { margin: 0; }
+    .popup .kind-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+    .popup .kind-tags .tag { font-size: 13px; font-weight: 700; padding: 3px 10px; }
+    .popup .kind-with-icon { display: inline-flex; align-items: center; gap: 6px; }
+    .popup .kind-with-icon img { width: 26px; height: 26px; object-fit: contain; }
+    @media (max-width: 760px) { .case-popup .popup { max-height: 32dvh; } }
+    .source-updated{margin-top:5px;padding-top:4px;border-top:1px solid #dfe8ec;font-size:10px;color:#657f8d;white-space:nowrap}
+    .side { position: relative; }
+    .item { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 14px; }
+    .item-content { min-width: 0; grid-column: 2; grid-row: 1; }
+    .item .meta { flex-wrap: wrap; }
+    .item-location { grid-column: 1; grid-row: 1; align-self: center; display: flex; flex-direction: column; justify-content: center; gap: 3px; padding: 5px 7px; border: 1px solid #a7bac3; border-radius: 8px; text-align: left; color: #284f63; font-family: "Source Han Serif TW", serif; font-weight: 300; font-size: 17px; line-height: 1.4; }
+    #district { width: 100%; margin-top: 8px; }
+    @font-face {
+      font-family: "Source Han Serif TW";
+      src: url("./fonts/SourceHanSerifTW-Light.otf") format("opentype");
+      font-weight: 300;
+      font-display: swap;
+    }
+    .popup .popup-region th{white-space:nowrap;vertical-align:middle}.popup .popup-region td{vertical-align:middle;font-family:"Source Han Serif TW",serif;font-weight:300;font-size:17px;line-height:1.5}
+    .item.feature {background:#f0f5f8;border:1px solid #a7c0cd;margin:5px 0;padding:15px 12px;box-shadow:0 3px 12px #18344416}.item.feature h3{font-size:17px;color:#173e55}.feature-label{display:inline-block;font-size:10px;color:#a46b25;letter-spacing:.1em;font-weight:700;margin-bottom:5px}.feature-count{margin-top:8px;font-size:11px;color:#416a7c}.boss-pin{width:52px;height:52px;display:grid;place-items:center;border-radius:50%;background:#173c51;color:#fff;border:3px solid #f3c675;box-shadow:0 2px 9px #173c5177;font-size:22px}.boss-pin span{position:absolute;right:-3px;bottom:-3px;border-radius:50%;background:#bd2028;color:white;border:2px solid white;font:bold 11px/19px system-ui;width:23px;height:23px;text-align:center}.feature-popup .event{padding:12px 10px;border-bottom:1px solid #b7cbd4}.feature-popup .event h4{margin:0 0 4px;font-size:14px;color:#173e55}.feature-popup .event time{color:#99702d;font-size:11px;font-weight:700}.feature-popup .event p{margin:6px 0;line-height:1.6}.feature-popup .event a{margin:2px 8px 0 0}.feature-popup .popup{width:min(360px,calc(100vw - 64px));max-width:none}
+    .boss-pin img{width:38px;height:38px;object-fit:contain;display:block}
+    .app{display:block;position:relative;height:100dvh}.mapwrap{position:absolute;inset:0}
+    .nav-rail{position:absolute;z-index:700;top:18px;left:16px;display:flex;flex-direction:column;gap:3px;padding:4px;background:#173b50;border:1px solid #ffffff33;border-radius:16px;box-shadow:0 8px 28px #1734484d}
+    .nav-button{width:36px;height:36px;padding:2px;border:0;border-radius:11px;background:transparent;color:#d9eaf0;cursor:pointer;display:grid;place-items:center;gap:1px;font:inherit;font-size:10px;line-height:1}.nav-button svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8}.nav-button:hover,.nav-button[aria-pressed="true"]{background:#fff;color:#173b50}.nav-button:focus-visible,.panel-close:focus-visible{outline:3px solid #e9b957;outline-offset:2px}
+    .side{position:absolute;z-index:710;top:14px;bottom:32px;left:65px;width:min(var(--sidebar-width,329px),calc(100vw - 77px));border:1px solid #d8e6ea;border-radius:20px;overflow:visible;box-shadow:0 12px 36px #102a4340}.side[hidden],.side [hidden]{display:none!important}
+    .head{border-radius:19px 19px 0 0;position:relative;padding-right:46px}.panel-close{position:absolute;top:12px;right:12px;width:28px;height:28px;border:0;border-radius:50%;background:#ffffff25;color:white;font-size:21px;line-height:1;cursor:pointer}.panel-close:hover{background:#ffffff45}.results{border-radius:0 0 19px 19px}
+    .about-panel{overflow:auto;padding:24px 22px;color:#385364;line-height:1.8;font-size:14px}.about-panel h2{margin:0 0 14px;color:#173b50;font-family:"Source Han Serif TW",serif;font-size:22px}.about-panel p{margin:0 0 14px}.about-panel .about-note{padding:12px 14px;background:#edf4f6;border-radius:10px;color:#4e6875;font-size:12px}
+    @media(max-width:760px){body{overflow:hidden}.app{height:100dvh;display:block}.mapwrap{position:absolute;inset:0}.nav-rail{top:12px;left:10px}.side{top:14px;bottom:32px;left:65px;width:calc(100vw - 77px);max-width:329px}.head{padding:16px 38px 12px 14px}.head h1{font-size:clamp(21px,5vw,28px)}.case-count b{font-size:18px}.legend{right:52px;bottom:22px}}
+    .nav-rail::before {
+      content: ""; position: absolute; top: 4px; left: 4px; width: 36px; height: 36px;
+      border-radius: 11px; background: #fff; pointer-events: none; opacity: 0;
+      transform: translateY(0); transition: transform 320ms cubic-bezier(.22,.7,.25,1), opacity 180ms ease;
+    }
+    .nav-rail:has(.nav-button[aria-pressed="true"])::before { opacity: 1; }
+    .nav-rail[data-selection="about"]::before { transform: translateY(39px); }
+    .nav-button { position: relative; z-index: 1; transition: color 220ms ease; }
+    .nav-button[aria-pressed="true"] { background: transparent; }
+    .nav-button:hover { background: #ffffff20; }
+    .nav-button[aria-pressed="false"]:hover { color: #fff; }
+    @media (prefers-reduced-motion: reduce) { .nav-rail::before, .nav-button { transition: none; } }
+    .mapwrap { isolation: isolate; }
+    .side { bottom: auto; height: calc(100dvh - 46px); }
+    .panel-shadow { position: absolute; inset: 0; z-index: 710; pointer-events: none; filter: drop-shadow(0 12px 18px #102a4340); }
+    .panel-shadow .side { box-shadow: none; pointer-events: auto; }
+    .side .head { cursor: grab; touch-action: none; user-select: none; }
+    .side .head:active { cursor: grabbing; }
+    .side .panel-grip {
+      align-self: flex-end; flex: none; width: 32px; height: 26px; margin: auto 5px 3px 0;
+      display: grid; place-items: center; padding: 0; border: 0; border-radius: 8px;
+      cursor: nwse-resize; touch-action: none; background: #254e64; color: white;
+    }
+    .panel-grip:focus-visible { outline: 2px solid #368d94; outline-offset: 2px; }
+    .about-panel .coverage-note { color: #b4232f; }
+    .kind-picker { position: relative; min-width: 0; font-size: 12px; color: #364654; }
+    .kind-picker summary {
+      display: flex; align-items: center; justify-content: space-between; height: 100%;
+      padding: 8px 10px; background: white; border: 1px solid #dfe5e9;
+      border-radius: 9px; cursor: pointer; list-style: none;
+    }
+    .kind-picker summary::-webkit-details-marker { display: none; }
+    .kind-picker summary::after { content: ""; width: 6px; height: 6px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+    .kind-picker[open] summary::after { transform: rotate(225deg); }
+    .kind-picker fieldset {
+      position: absolute; z-index: 3; top: 100%; right: 0; min-width: 100%;
+      width: max-content; margin: 3px 0 0; padding: 6px; border: 1px solid #aec3ce;
+      border-radius: 10px; background: white; box-shadow: 0 4px 16px #17344830;
+    }
+    .kind-picker legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .kind-picker label { display: flex; align-items: center; gap: 8px; padding: 6px 8px; cursor: pointer; }
+    .kind-picker label:hover { background: #edf4f6; }
+    .kind-picker input { accent-color: #205d70; margin: 0; }
+    :is(.side .results, .side .about-panel, .case-popup .popup) {
+      scrollbar-gutter: stable;
+      scrollbar-width: thin;
+      scrollbar-color: #46778a #edf3f6;
+    }
+    @supports selector(::-webkit-scrollbar) {
+      :is(.side .results, .side .about-panel, .case-popup .popup) { scrollbar-width: auto; scrollbar-color: auto; }
+      :is(.side .results, .side .about-panel, .case-popup .popup)::-webkit-scrollbar { width: 12px; }
+      :is(.side .results, .side .about-panel, .case-popup .popup)::-webkit-scrollbar-track {
+        background: #edf3f6; border-radius: 99px; margin-block: 10px;
+        box-shadow: inset 0 0 0 1px #dce8ed;
+      }
+      :is(.side .results, .side .about-panel, .case-popup .popup)::-webkit-scrollbar-thumb {
+        min-height: 44px; border: 3px solid #edf3f6; border-radius: 99px;
+        background: linear-gradient(180deg, #5b8a9b, #28586f); background-clip: padding-box;
+      }
+      :is(.side .results, .side .about-panel, .case-popup .popup)::-webkit-scrollbar-thumb:hover {
+        background: #28586f; background-clip: padding-box;
+      }
+      :is(.side .results, .side .about-panel, .case-popup .popup)::-webkit-scrollbar-thumb:active {
+        background: #173b50; background-clip: padding-box;
+      }
+      :is(.side .results, .side .about-panel, .case-popup .popup)::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+      :is(.side .results, .side .about-panel, .case-popup .popup)::-webkit-scrollbar-corner { background: transparent; }
+    }
+    @supports (appearance: base-select) {
+      #city, #district, #city::picker(select), #district::picker(select) { appearance: base-select; }
+      #city, #district { display: flex; align-items: center; justify-content: space-between; cursor: pointer; }
+      #city::picker(select), #district::picker(select) {
+        max-height: min(280px, 42dvh); overflow-y: auto; padding: 5px;
+        margin-top: 5px; border: 1px solid #aec3ce; border-radius: 12px;
+        background: #fff; color: #385364; box-shadow: 0 8px 24px #17344830;
+        scrollbar-width: thin; scrollbar-color: #46778a #edf3f6;
+      }
+      #city option, #district option { padding: 8px 12px; border-radius: 7px; cursor: pointer; }
+      #city option:hover, #district option:hover, #city option:focus, #district option:focus { background: #edf4f6; }
+      #city option:checked, #district option:checked { background: #e0edf2; color: #173b50; font-weight: 600; }
+      #city::picker-icon, #district::picker-icon { color: #385364; transition: rotate 180ms ease; }
+      #city:open::picker-icon, #district:open::picker-icon { rotate: 180deg; }
+    }
+  </style>
+</head>
+<body>
+<main class="app">
+  <nav class="nav-rail" aria-label="主要導覽">
+    <button class="nav-button" id="nav-search" type="button" aria-controls="side-panel" aria-pressed="false" title="案件查詢"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><span>查詢</span></button>
+    <button class="nav-button" id="nav-about" type="button" aria-controls="side-panel" aria-pressed="false" title="作者聲明"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 10v7m0-10v1"/></svg><span>資訊</span></button>
+  </nav>
+  <div class="panel-shadow">
+  <aside class="side" id="side-panel" aria-label="案件查詢" hidden inert>
+    <header class="head">
+      <button class="panel-close" id="panel-close" type="button" aria-label="收合面板">×</button>
+      <div><h1>臺灣事故宅地圖</h1><div class="eyebrow" lang="en">Taiwan incident atlas</div><div class="sub">搜尋案件、瀏覽各縣市事故紀錄</div></div>
+      <div class="case-count"><b id="total">—</b> 件案件</div>
+    </header>
+    <section class="filters"><div class="search"><input id="query" placeholder="搜尋標題、地址、種類、備註…" autocomplete="off"></div><div class="selectors"><select id="city"><option value="">所有縣市</option></select>
+      <details class="kind-picker" id="kind-picker">
+        <summary id="kind-summary">事故種類</summary>
+        <fieldset id="kind-options"><legend>事故種類（可複選）</legend>
+          <label><input type="checkbox" id="kind-all" checked>全部</label>
+        </fieldset>
+      </details></div><select id="district" aria-label="行政區域" hidden><option value="">所有行政區域</option></select><div class="progress" id="progress">正在載入地圖…</div></section>
+    <div class="summary"><span id="shown">顯示 0 筆</span><span>點選案件查看位置與資料</span></div><section class="results" id="results"></section>
+    <section class="about-panel" id="about-panel" hidden>
+      <h2>作者聲明</h2>
+      <p>本地圖資訊來源出處為台灣凶宅網之民眾提供資訊、司法院法拍屋公告、過往新聞，僅提供租屋或是買屋前的查詢過往事故用途，請勿非法營利、不當使用、騷擾屋主。</p>
+      <p>案件內容、時間與地點以各筆資料標示的來源與備註為準；部分資料尚待確認。</p>
+      <p class="coverage-note">本地圖非完全列出所有事故地點，僅列出明確有標示完整詳細地址的地點，其餘只有到村里、路、糊名等不完整資訊，沒有列入本地圖。</p>
+      <p class="about-note"><strong>注意：</strong>凶宅網提供資訊是由各民眾自行提供，可能非完全正確，本網站僅提供參考資訊，需要再次自行向屋主、房東或仲介確認。</p>
+    </section>
+    <button class="panel-grip" type="button" aria-label="調整視窗大小，使用方向鍵或拖曳" title="拖曳或使用方向鍵調整大小">
+      <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4 4l12 12M4 9V4h5m7 7v5h-5"/>
+      </svg>
+    </button>
+  </aside>
+  </div>
+  <section class="mapwrap"><div id="map"></div><aside class="legend" aria-label="資料來源"><div class="source-heading">資料來源</div><ul class="source-list"><li>台灣凶宅網</li><li>司法院法拍屋公告</li><li>OpenStreetMap</li></ul><div class="source-updated">資料更新時間：<time datetime="2026-11-23">2026/11/23</time></div></aside></section>
+</main>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.1/dist/maplibre-gl.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@maplibre/maplibre-gl-leaflet@0.1.3/leaflet-maplibre-gl.js"></script>
+<script src="data.js"></script>
+<script>
+const originalCases=window.ACCIDENTS||[], $=id=>document.getElementById(id);
+const jinxinCases=originalCases.filter(r=>r.id.startsWith('manual:jinxin-'));
+const jinxinFeature=jinxinCases.length ? {...jinxinCases[0],id:'feature:jinxin',title:'錦新大樓歷史事件專欄',causeTitle:'錦新大樓歷史事件專欄',kind:[...new Set(jinxinCases.flatMap(r=>r.kind.split(/[、，,]/)))].join('、'),causeSummary:jinxinCases.map(r=>[r.title,r.causeTitle,r.causeSummary,r.incidentTime].join(' ')).join(' '),events:jinxinCases} : null;
+const all=jinxinFeature ? [...originalCases.filter(r=>!r.id.startsWith('manual:jinxin-')),jinxinFeature] : originalCases;
+
+const overviewCenter = [24.0, 120.4], overviewZoom = 7;
+const regionalMapBounds = L.latLngBounds([20.51, 115.324], [27.39, 125.476]);
+const map=L.map('map',{zoomControl:false,minZoom:overviewZoom,maxZoom:19,maxBounds:regionalMapBounds,maxBoundsViscosity:1}).setView(overviewCenter,overviewZoom);L.control.zoom({position:'bottomright'}).addTo(map);
+// Geographic crop matching the Taiwan overview: nearby China, Japan and the
+// northern Philippines remain visible. The outer frame bounds the whole
+// regional map, leaving room to pan around Taiwan when zoomed in.
+map.getContainer().style.background = '#c1dff0';
+function cropRegionalBaseMap() {
+  const nw = map.latLngToLayerPoint(regionalMapBounds.getNorthWest());
+  const se = map.latLngToLayerPoint(regionalMapBounds.getSouthEast());
+  map.getPane('tilePane').style.clipPath = `polygon(${nw.x}px ${nw.y}px, ${se.x}px ${nw.y}px, ${se.x}px ${se.y}px, ${nw.x}px ${se.y}px)`;
+}
+map.on('move zoomend resize', cropRegionalBaseMap);
+cropRegionalBaseMap();
+const tileSources=[
+  {url:'https://tile.openstreetmap.org/{z}/{x}/{y}.png',label:'OpenStreetMap'},
+  {url:'https://tile.openstreetmap.de/{z}/{x}/{y}.png',label:'OpenStreetMap Deutschland'}
+];let tileSourceIndex=-1,activeTileLayer=null;
+function installTiles(index){tileSourceIndex=index;let errors=0;const layer=L.tileLayer(tileSources[index].url,{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'});activeTileLayer=layer;layer.on('tileerror',()=>{errors++;if(errors>=2&&tileSourceIndex===index&&index<tileSources.length-1){map.removeLayer(layer);$('progress').textContent='主要底圖無法連線，正在切換備用地圖…';installTiles(index+1)}});layer.on('load',()=>{if(tileSourceIndex===index&&$('progress').textContent.includes('底圖'))$('progress').textContent=`底圖已載入：${tileSources[index].label}`});layer.addTo(map)}
+
+async function installShortbread() {
+  const styleUrl = 'https://vector.openstreetmap.org/styles/shortbread/colorful.json';
+  try {
+    if (!window.maplibregl || !L.maplibreGL) throw new Error('無法載入向量底圖元件');
+    const response = await fetch(styleUrl);
+    if (!response.ok) throw new Error('無法載入奶油酥餅樣式');
+    const style = await response.json();
+    // Check WebGL before attaching the adapter and its Leaflet event handlers.
+    const probe = document.createElement('canvas').getContext('webgl2');
+    if (!probe) throw new Error('瀏覽器未提供 WebGL 2');
+    probe.getExtension('WEBGL_lose_context')?.loseContext();
+    const layer = L.maplibreGL({
+      style, interactive: false, attributionControl: false,
+      localIdeographFontFamily: 'sans-serif'
+    }).addTo(map);
+    map.attributionControl.addAttribution('&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors');
+    const gl = layer.getMaplibreMap();
+    const onInitialError = event => {
+      if (!event.sourceId && !event.error?.url?.includes('.mvt')) return;
+      gl.off('error', onInitialError);
+      map.removeLayer(layer);
+      installTiles(0);
+    };
+    gl.on('error', onInitialError);
+    gl.once('idle', () => gl.off('error', onInitialError));
+  } catch (error) {
+    console.warn('奶油酥餅底圖無法載入，改用備用街道圖。', error);
+    installTiles(0);
+  }
+}
+installShortbread();
+const markers=L.layerGroup().addTo(map), markerById=new Map();
+const cities = '基隆 臺北 新北 桃園 新竹 苗栗 臺中 彰化 南投 雲林 嘉義 臺南 高雄 屏東 宜蘭 花蓮 臺東 離島'.split(' ');
+function regionOf(city) {
+  const name = (city || '').replace(/台/g, '臺').replace(/[縣市]$/, '');
+  return ['澎湖', '金門', '連江'].includes(name) ? '離島' : name;
+}
+const regionRank = new Map(cities.map((name, index) => [name, index]));
+const rank = city => regionRank.get(regionOf(city)) ?? cities.length;
+const orderedCases = [...all].sort((a, b) => rank(a.city) - rank(b.city) || b.lat - a.lat);
+const kinds = ['意外', '火災', '他殺', '自殺', '其他'];
+function categoriesFor(kind = '') {
+  const categories = new Set();
+  const intentional = /他殺|兇殺|凶殺|自殺/.test(kind);
+  for (const term of kind.split(/[、，,]/)) {
+    if (/火災|火警|失火/.test(term)) categories.add('火災');
+    if (/他殺|兇殺|凶殺|藏屍/.test(term)) categories.add('他殺');
+    if (/自殺|上吊|自縊/.test(term) || (/燒炭/.test(term) && !/意圖未明/.test(term))) categories.add('自殺');
+    if (/意外|過失致死/.test(term) ||
+        (!intentional && /吸毒|溺水|中毒|藥物過量|藥物相關|爆炸|氣爆/.test(term))) categories.add('意外');
+  }
+  return categories.size ? [...categories] : ['其他'];
+}
+const categoriesById = new Map(all.map(r => [r.id, categoriesFor(r.kind)]));
+cities.forEach(x=>{const o=document.createElement('option');o.value=x;o.textContent=x;$('city').append(o)});
+function updateDistrictOptions() {
+  const city = $('city').value;
+  const select = $('district');
+  select.replaceChildren(new Option('所有行政區域', ''));
+  const districts = [...new Set(all.filter(r => regionOf(r.city) === city).map(r => (r.district || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'zh-Hant'));
+  for (const district of districts) select.add(new Option(district, district));
+  select.hidden = !city;
+}
+const selectedKinds = new Set();
+const picker = $('kind-picker');
+for (const kind of kinds) {
+  const label = document.createElement('label');
+  const input = document.createElement('input');
+  input.type = 'checkbox';
+  input.value = kind;
+  label.append(input, kind);
+  $('kind-options').append(label);
+}
+$('total').textContent=originalCases.length.toLocaleString('zh-TW');
+function coordsFor(r){if(r.lat!==undefined&&r.lat!==null&&r.lat!==''&&r.lon!==undefined&&r.lon!==null&&r.lon!==''){const lat=Number(r.lat),lon=Number(r.lon);if(Number.isFinite(lat)&&Number.isFinite(lon))return{lat,lon,accuracy:r.accuracy||'資料內座標'}}return null}
+function isApprox(r) { return r.geoLevel?.includes('概略') || false }
+function locatedCount() { return all.filter(r => coordsFor(r)).length }
+function caseTitle(record) {
+  if (record.causeTitle) return record.causeTitle;
+  const kind = record.kind?.trim() || '未明';
+  const title = record.title || '';
+  const suspected = /疑似/.test(kind) ? '疑似' : '';
+  if (/死亡未確認/.test(kind)) return kind;
+  // Mixed cases can involve different victims. Keep their recorded event types together.
+  if (/他殺/.test(kind) && /自殺|火災|意外/.test(kind)) {
+    if (/縱火/.test(title)) return '縱火死亡（' + kind + '）';
+    return kind + '（個別原因待確認）';
+  }
+  if (/自殺/.test(kind)) {
+    const methods = [];
+    if (/上吊|自縊|自缢/.test(title)) methods.push('上吊');
+    if (/燒炭/.test(title) && !/曾有燒炭/.test(title)) methods.push('燒炭');
+    if (/跳樓|墜樓|跳下/.test(title)) methods.push('跳樓');
+    if (/跳水|投水|溺水|溺斃/.test(title)) methods.push('溺水');
+    if (/割腕/.test(title)) methods.push('割腕');
+    if (/服藥|吞藥/.test(title)) methods.push('服藥');
+    if (/自焚/.test(title)) methods.push('自焚');
+    if (/瓦斯|氣爆/.test(title)) methods.push('瓦斯氣爆');
+    return methods.length ? suspected + methods.join('、') + '自殺' : kind + '（方式未載）';
+  }
+  if (/他殺|兇殺|凶殺/.test(kind)) {
+    const causes = [
+      [/隨機殺人|隨機殺害/, '隨機殺人'],
+      [/情殺/, '情殺'],
+      [/縱火/, '縱火死亡'],
+      [/虐死|虐殺|凌虐致死|虐童/, '受虐死亡'],
+      [/勒死|勒斃/, '勒斃'],
+      [/掐死|掐斃/, '掐斃'],
+      [/刺死|刺斃|砍死|砍殺致死/, '刀傷死亡'],
+      [/槍殺|槍擊身亡|槍擊死亡/, '槍擊死亡'],
+      [/毆死|毆斃/, '遭毆死亡']
+    ];
+    const cause = causes.find(([pattern]) => pattern.test(title));
+    return cause ? suspected + cause[1] : kind + '（致死方式未載）';
+  }
+  if (/火災|火警|氣爆|爆炸/.test(kind)) {
+    if (/疑.{0,3}電線走火/.test(title)) return '疑似電線走火';
+    if (/電線走火/.test(title)) return '電線走火';
+    if (/縱火/.test(title)) return '疑似縱火（起因待確認）';
+    if (/瓦斯/.test(title) && /氣爆|爆炸/.test(title)) return '瓦斯氣爆';
+    if (/氣爆/.test(kind + title)) return '氣爆（原因未載）';
+    if (/爆炸/.test(kind + title)) return '爆炸（原因未載）';
+    return kind + '（起火原因未載）';
+  }
+  if (/觸電|電死/.test(title)) return '觸電死亡';
+  if (/溺斃|溺死|溺水/.test(title + kind)) return '溺水死亡（' + kind + '）';
+  if (/一氧化碳中毒/.test(title)) return '一氧化碳中毒';
+  if (/墜落|墜樓|跳樓/.test(title + kind)) return '墜落死亡（' + kind + '）';
+  if (/吸毒過量|藥物過量/.test(kind)) return kind;
+  if (/意外|過失致死/.test(kind)) return kind + '（具體原因未載）';
+  if (/自然死亡|病故|藥物|燒炭|藏屍|遺棄/.test(kind)) return kind;
+  return /疑似/.test(kind) ? '疑似非自然死亡（原因未明）' : '未明死亡';
+}
+function incidentTimeCell(r) {
+  const value = r.incidentTime || '無';
+  let note = '';
+  if (r.incidentNewsDate) {
+    note = '新聞日期參考：' + r.incidentNewsDate + '（非事故發生時間）';
+  } else if (r.incidentTimeReference) {
+    note = r.incidentTimeReference.label + '：' + r.incidentTimeReference.value;
+  } else if (value !== '無') {
+    const basis = r.incidentTimeBasis || '';
+    if (/^\d{4}\/\d{2}$/.test(value)) note = '日期、時刻未載';
+    if (/^\d{4}\/\d{2}\/\d{2}$/.test(value)) note = '時刻未載';
+    if (note === '時刻未載' && basis.includes('時刻未載')) note = '';
+    if (!['事故日期', '內文事故日期', '內文事故年份', '內文事故月份'].includes(basis)) {
+      note = [basis, note].filter(Boolean).join('；');
+    }
+  }
+  return `<span class="incident-time-value">${esc(value)}</span>` +
+    (note ? `<small class="incident-time-note">${esc(note)}</small>` : '');
+}
+function popup(r) {
+  if (r.events) {
+    const events = r.events.map(e => `<section class="event"><time>${esc(e.incidentTime)}</time><h4>${esc(e.causeTitle)}</h4><p>${esc(e.causeSummary)}</p><p>${esc(e.note || '')}</p><a href="${esc(e.url)}" target="_blank" rel="noopener">查看來源 ↗</a>${(e.sourceReferences||[]).map(s=>`<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)} ↗</a>`).join('')}</section>`).join('');
+    return `<div class="popup feature-popup"><table><caption>錦新大樓歷史事件專欄</caption><tbody><tr class="popup-region"><th>縣市與<br>行政區域</th><td>${esc(r.city)}　${esc(r.district)}</td></tr><tr><th>詳細地點</th><td>${esc(r.address)}</td></tr><tr><th>事件數</th><td>${r.events.length} 筆</td></tr></tbody></table>${events}</div>`;
+  }
+  const rows = [
+    ['詳細地點', (r.address || '未提供') + (r.district ? '（' + r.district + '）' : '')]
+  ];
+  rows.push(['事故時間', incidentTimeCell(r), true]);
+  if (r.causeSummary) rows.push(['文章綱要', r.causeSummary]);
+  rows.push(['備註', r.note || '無']);
+  if (r.sourceArticleTitle) rows.push(['原文標題', r.sourceArticleTitle]);
+  const details = rows.map(([label, value, formatted]) =>
+    `<tr><th scope="row">${label}</th><td>${formatted ? value : esc(value)}</td></tr>`
+  ).join('');
+  const article = r.url
+    ? `<tr><th scope="row">文章連結</th><td><a href="${esc(r.url)}" target="_blank" rel="noopener">開啟文章 ↗</a></td></tr>`
+    : '';
+  const references = Array.isArray(r.sourceReferences) && r.sourceReferences.length
+    ? `<tr><th scope="row">補充來源</th><td>${r.sourceReferences.map(source => `<a href="${esc(source.url)}" target="_blank" rel="noopener">${esc(source.title)} ↗</a>`).join('<br>')}</td></tr>`
+    : '';
+  const kindRow = `<tr><th scope="row">種類</th><td><div class="kind-tags">${caseTags(r, true)}</div></td></tr>`;
+  const regionRow = `<tr class="popup-region"><th scope="row">縣市與<br>行政區域</th><td>${esc(r.city)}　${esc(r.district)}</td></tr>`;
+  return `<div class="popup"><table><caption>${esc(caseTitle(r))}</caption><tbody>${kindRow}${regionRow}${details}${article}${references}</tbody></table></div>`;
+}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+const pinFiles = {
+  '火災': 'svg/fire.svg', '意外': 'svg/accident.svg', '他殺': 'svg/homicide.svg',
+  '自殺': 'svg/suicide.svg', '其他': 'svg/other_unknown.svg',
+  '錦新專欄': 'svg/oni-demon-svgrepo-com.svg'
+};
+const pinIcons = new Map();
+const iconSources = {...pinFiles};
+async function loadPinSources() {
+  if (location.protocol === 'file:') return;
+  await Promise.all(Object.entries(pinFiles).map(async ([category, path]) => {
+    try {
+      const response = await fetch(path);
+      if (response.ok && !response.headers.get('content-type')?.includes('image/svg+xml')) {
+        const svg = new Blob([await response.arrayBuffer()], {type:'image/svg+xml'});
+        iconSources[category] = URL.createObjectURL(svg);
+      }
+    } catch { /* The image element can still load the relative file directly. */ }
+  }));
+}
+function showPin(r) {
+  const pos = coordsFor(r);
+  if (!pos) return;
+  const categories = categoriesById.get(r.id);
+  const category = categories.find(value => selectedKinds.has(value)) || categories[0];
+  const key = r.events ? 'jinxin-feature' : category + (isApprox(r) ? '-approx' : '');
+  if (!pinIcons.has(key)) {
+    const element = document.createElement('div');
+    if (r.events) {
+      element.className = 'boss-pin';
+      const image = document.createElement('img'); image.src = iconSources['錦新專欄']; image.alt = '';
+      const count = document.createElement('span'); count.textContent = r.events.length;
+      element.append(image, count);
+      pinIcons.set(key, L.divIcon({className:'', html:element.outerHTML, iconSize:[52,52], iconAnchor:[26,26]}));
+    } else {
+    element.className = isApprox(r) ? 'pin approx' : 'pin';
+    const image = document.createElement('img');
+    image.src = iconSources[category];
+    image.alt = '';
+    element.append(image);
+    pinIcons.set(key, L.divIcon({className:'', html:element.outerHTML, iconSize:[28,28], iconAnchor:[14,14]}));
+    }
+  }
+  const icon = pinIcons.get(key);
+  const existing = markerById.get(r.id);
+  if (existing) {
+    if (existing.options.icon !== icon) existing.setIcon(icon);
+    return;
+  }
+  const marker = L.marker([pos.lat,pos.lon], {icon, title:caseTitle(r)+' · '+r.geoLevel, zIndexOffset:r.events ? 1000000 : 0});
+  marker.bindPopup(popup(r), {className: 'case-popup'}).addTo(markers);
+  markerById.set(r.id,marker);
+}
+function caseTags(record, withIcons = false) {
+  const categories = categoriesById.get(record.id);
+  return (record.kind || '未分類').split(/[、，,]/).map(term => {
+    const category = categoriesFor(term).find(value => categories.includes(value)) || '其他';
+    const tag = '<span class="tag' + (term.trim() === '未明' ? ' tag-unknown' : '') + '" data-category="' + category + '">' + esc(term) + '</span>';
+    if (!withIcons) return tag;
+    return '<span class="kind-with-icon">' + tag + '<img src="' + esc(iconSources[category]) + '" alt=""></span>';
+  }).join('');
+}
+function render() {
+  const q = $('query').value.trim().toLocaleLowerCase();
+  const city = $('city').value;
+  const district = $('district').value;
+  const rows = orderedCases.filter(r => {
+    const categories = categoriesById.get(r.id);
+    if (city && regionOf(r.city) !== city) return false;
+    if (district && (r.district || '').trim() !== district) return false;
+    if (selectedKinds.size && !categories.some(category => selectedKinds.has(category))) return false;
+    return !q || [caseTitle(r), r.causeSummary, r.title, r.kind, ...categories, r.address,
+      r.currentAddress, r.district, r.city, r.note].join(' ').toLocaleLowerCase().includes(q);
+  });
+  $('shown').textContent=`顯示 ${rows.length.toLocaleString('zh-TW')} 筆`;$('results').innerHTML=rows.map(r=>`<article class="item ${r.events ? 'feature' : ''}" data-id="${esc(r.id)}"><div class="item-content">${r.events ? '<span class="feature-label">特別專欄 · 錦新大樓</span>' : ''}<h3>${esc(caseTitle(r))}</h3><div class="meta">${caseTags(r)}</div><div class="place">${esc(r.address||'未提供詳細地址')}</div>${r.events ? '<div class="feature-count">收錄 ' + r.events.length + ' 起事件 · 點選查看完整紀錄 →</div>' : ''}${isApprox(r)?'<span class="precision">'+esc(r.geoLevel)+' · 參考位置</span>':''}</div><div class="item-location"><span>${esc(r.city||'')}</span><span>${esc(r.district||'')}</span></div></article>`).join('')||'<div class="empty">找不到符合的事故紀錄</div>';visibleCases = rows;
+  focusedCase = null;
+  drawMarkers();
+}
+const detailZoom = 10;
+let visibleCases = [], focusedCase = null, zooming = false;
+function clearMarkers() {
+  markers.clearLayers();
+  markerById.clear();
+}
+function drawMarkers() {
+  if (zooming) return;
+  clearMarkers();
+  const city = $('city').value;
+  const zoom = map.getZoom();
+  if (zoom >= detailZoom) {
+    syncDetailPins();
+    return;
+  }
+  const groups = new Map();
+  for (const record of visibleCases) {
+    const pos = coordsFor(record);
+    if (!pos || record.id === focusedCase?.id) continue;
+    const point = map.project([pos.lat, pos.lon], zoom);
+    const size = city ? 44 : 62;
+    const key = Math.floor(point.x / size) + ':' + Math.floor(point.y / size);
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(record);
+  }
+  for (const group of groups.values()) {
+    if (city && group.length === 1) { showPin(group[0]); continue; }
+    const bounds = L.latLngBounds(group.map(r => [r.lat, r.lon]));
+    const icon = L.divIcon({className:'', html:'<span class="cluster-count">'+group.length+'</span>',
+      iconSize:[34,34], iconAnchor:[17,17]});
+    const bubble = L.marker(bounds.getCenter(), {icon, title:group.length+' 筆案件'}).addTo(markers);
+    bubble.on('click', () => {
+      const region = regionOf(group[0].city);
+      if (!city && group.every(r => regionOf(r.city) === region)) {
+        $('city').value = region;
+        $('city').dispatchEvent(new Event('change'));
+      } else if (zoom < map.getMaxZoom()) {
+        map.flyTo(bounds.getCenter(), Math.min(map.getMaxZoom(), Math.max(zoom+1,map.getBoundsZoom(bounds))), {duration:.55});
+      } else {
+        const list = document.createElement('div');
+        list.style.cssText = 'max-height:180px;overflow:auto';
+        for (const r of group) {
+          const button = document.createElement('button');
+          button.textContent = caseTitle(r);
+          button.style.display = 'block';
+          button.onclick = () => focusRecord(r);
+          list.append(button);
+        }
+        L.popup().setLatLng(bounds.getCenter()).setContent(list).openOn(map);
+      }
+    });
+  }
+  if (focusedCase) showPin(focusedCase);
+}
+map.on('zoomstart', () => { zooming = true; clearMarkers(); });
+function syncDetailPins() {
+  const bounds = map.getBounds().pad(0.15);
+  const keep = new Set();
+  for (const record of visibleCases) {
+    const point = coordsFor(record);
+    if (!point || !bounds.contains([point.lat, point.lon])) continue;
+    keep.add(record.id);
+    showPin(record);
+  }
+  for (const [id, marker] of markerById) {
+    if (!keep.has(id)) {
+      markers.removeLayer(marker);
+      markerById.delete(id);
+    }
+  }
+}
+map.on('zoomend', () => {
+  zooming = false;
+  drawMarkers();
+});
+map.on('moveend', () => {
+  if (!zooming && map.getZoom() >= detailZoom) syncDetailPins();
+});
+$('results').addEventListener('click', event => {
+  const item = event.target.closest('.item');
+  if (!item) return;
+  const record = all.find(row => row.id === item.dataset.id);
+  if (!record) return;
+  $('results').querySelector('.active')?.classList.remove('active');
+  item.classList.add('active');
+  focusRecord(record);
+});
+function focusRecord(record) {
+  map.stop();
+  focusedCase = record;
+  const zoom = {行政區差異概略:14, 聚落概略:15, 社區概略:16, 舊址概略:14, 鄰內概略:14, 鄰號概略:16, 行政區概略:11, 村里概略:13, 道路概略:14, 路段概略:14, 巷弄概略:16};
+  map.setView([record.lat,record.lon], zoom[record.geoLevel] || 17, {animate:false});
+  drawMarkers();
+  markerById.get(record.id)?.openPopup();
+}
+function frameCity(city, animate, district = '') {
+  if (!city) {
+    map.stop();
+    if (animate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      map.flyTo(overviewCenter, overviewZoom, {duration: 1.1});
+    } else {
+      map.setView(overviewCenter, overviewZoom, {animate: false});
+    }
+    return;
+  }
+  const records = all.filter(record => (!city || regionOf(record.city) === city) && (!district || (record.district || '').trim() === district));
+  const points = records.map(coordsFor).filter(Boolean).map(p => [p.lat, p.lon]);
+  if (!points.length) return;
+  map.stop();
+  const options = {padding: [22, 22], maxZoom: 13};
+  if (animate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    map.flyToBounds(points, {...options, duration: 1.1});
+  } else {
+    map.fitBounds(points, {...options, animate: false});
+  }
+}
+$('query').addEventListener('input', render);
+$('kind-options').addEventListener('change', event => {
+  const input = event.target;
+  const allKinds = $('kind-all');
+  if (input === allKinds) selectedKinds.clear();
+  else if (input.checked) selectedKinds.add(input.value);
+  else selectedKinds.delete(input.value);
+  if (selectedKinds.size === kinds.length) selectedKinds.clear();
+  allKinds.checked = selectedKinds.size === 0;
+  if (allKinds.checked) {
+    for (const option of $('kind-options').querySelectorAll('input[value]')) option.checked = false;
+  }
+  const names = kinds.filter(kind => selectedKinds.has(kind));
+  $('kind-summary').textContent = names.length > 2 ? '已選 ' + names.length + ' 種' : names.join('、') || '事故種類';
+  render();
+});
+document.addEventListener('pointerdown', event => {
+  if (picker.open && !picker.contains(event.target)) picker.open = false;
+});
+picker.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && picker.open) {
+    picker.open = false;
+    $('kind-summary').focus();
+  }
+});
+$('city').addEventListener('change', () => {
+  focusedCase = null;
+  updateDistrictOptions();
+  frameCity($('city').value, true);
+  render();
+});
+$('district').addEventListener('change', () => {
+  focusedCase = null;
+  frameCity($('city').value, true, $('district').value);
+  render();
+});
+const panel = $('side-panel');
+const searchSections = [document.querySelector('.filters'), document.querySelector('.summary'), $('results')];
+let activePanel = null;
+function panelAnimationShapes(mode) {
+  const trigger = $('nav-' + mode).getBoundingClientRect();
+  const bounds = panel.getBoundingClientRect();
+  const x = trigger.left + trigger.width / 2 - bounds.left;
+  const y = Math.max(5, Math.min(95, (trigger.top + trigger.height / 2 - bounds.top) / bounds.height * 100));
+  const w = panel.offsetWidth, h = panel.offsetHeight, p = h * y / 100;
+  // Give each corner its own curve. The final outline stays inside the panel
+  // instead of crossing its edges and suddenly revealing the top-right corner.
+  function splitCurves(path) {
+    const n = path.match(/-?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?/gi).map(Number);
+    let start = n.slice(0, 2), result = `M ${start.join(' ')}`;
+    const mid = (a, b) => a.map((v, i) => (v + b[i]) / 2);
+    for (let i = 2; i < n.length; i += 6) {
+      const a = n.slice(i, i+2), b = n.slice(i+2, i+4), end = n.slice(i+4, i+6);
+      const ab = mid(start, a), bc = mid(a, b), cd = mid(b, end);
+      const left = mid(ab, bc), right = mid(bc, cd), center = mid(left, right);
+      result += ` C ${[...ab, ...left, ...center].join(' ')} C ${[...right, ...cd, ...end].join(' ')}`;
+      start = end;
+    }
+    return `path("${result} Z")`;
+  }
+  const r = Math.min(20, w / 4, h / 4), k = .55228475;
+  return {
+    origin: `${x}px ${y}%`,
+    small: splitCurves(`M 0 ${p} C 4 ${p-4}, 10 ${p-8}, 18 ${p-8} C 25 ${p-8}, 28 ${p-5}, 28 ${p} C 28 ${p+5}, 25 ${p+8}, 18 ${p+8} C 10 ${p+8}, 4 ${p+4}, 0 ${p} Z`),
+    flowing: splitCurves(`M 0 ${p} C ${-w*.03} ${p-h*.08}, ${w*.12} ${h*.05}, ${w*.36} ${h*.05} C ${w*.68} ${h*.05}, ${w*.92} ${h*.25}, ${w*.92} ${h*.505} C ${w*.92} ${h*.76}, ${w*.68} ${h*.96}, ${w*.36} ${h*.96} C ${w*.04} ${h*.96}, ${-w*.03} ${p+h*.16}, 0 ${p} Z`),
+    full: `path("M 0 ${p} C 0 ${r}, 0 0, ${r} 0 C ${r} 0, ${w-r} 0, ${w-r} 0 C ${w-r+k*r} 0, ${w} ${r-k*r}, ${w} ${r} C ${w} ${r}, ${w} ${h-r}, ${w} ${h-r} C ${w} ${h-r+k*r}, ${w-r+k*r} ${h}, ${w-r} ${h} C ${w-r} ${h}, ${r} ${h}, ${r} ${h} C ${r-k*r} ${h}, 0 ${h-r+k*r}, 0 ${h-r} C 0 ${h-r}, 0 ${p}, 0 ${p} Z")`
+  };
+}
+// Interpolate matching curve points smoothly across the middle shape so the
+// lower edge does not change speed abruptly at the middle keyframe.
+function panelAnimationFrames(shapes, closing = false) {
+  const number = /-?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?/gi;
+  const paths = [shapes.small, shapes.flowing, shapes.full];
+  const points = paths.map(path => path.match(number).map(Number));
+  const middle = .52;
+  function interpolate(a, b, c, t) {
+    const first = (b - a) / middle;
+    const second = (c - b) / (1 - middle);
+    const slope = first * second <= 0 ? 0 : 2 * first * second / (first + second);
+    const before = t <= middle;
+    const length = before ? middle : 1 - middle;
+    const u = before ? t / middle : (t - middle) / (1 - middle);
+    const start = before ? a : b, end = before ? b : c;
+    const startSlope = before ? first : slope, endSlope = before ? slope : second;
+    return (2*u**3 - 3*u**2 + 1)*start + (u**3 - 2*u**2 + u)*length*startSlope
+      + (-2*u**3 + 3*u**2)*end + (u**3 - u**2)*length*endSlope;
+  }
+  return Array.from({ length: 61 }, (_, index) => {
+    const offset = index / 60, t = closing ? 1 - offset : offset;
+    let point = 0;
+    const clipPath = paths[0].replace(number, () => {
+      const i = point++;
+      return interpolate(points[0][i], points[1][i], points[2][i], t).toFixed(3);
+    });
+    const skew = interpolate(-12, -5, 0, t);
+    const tilt = interpolate(-48, -34, 0, t);
+    const scaleX = interpolate(.20, .78, 1, t);
+    const scaleY = interpolate(.10, .65, 1, t);
+    return { offset, transformOrigin: shapes.origin, clipPath,
+      transform: `perspective(900px) skewY(${skew}deg) rotateX(${tilt}deg) scale(${scaleX}, ${scaleY})`,
+      opacity: interpolate(0, .7, 1, t) };
+  });
+}
+function showPanel(mode) {
+  const opening = activePanel === null;
+  panel.getAnimations().forEach(animation => animation.cancel());
+  activePanel = mode;
+  panel.inert = false;
+  panel.hidden = false;
+  panel.setAttribute('aria-label', mode === 'search' ? '案件查詢' : '作者聲明');
+  searchSections.forEach(section => { section.hidden = mode !== 'search'; });
+  $('about-panel').hidden = mode !== 'about';
+  document.querySelector('.nav-rail').dataset.selection = mode;
+  $('nav-search').setAttribute('aria-pressed', String(mode === 'search'));
+  $('nav-about').setAttribute('aria-pressed', String(mode === 'about'));
+  fitPanel();
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (!opening) {
+      const sections = mode === 'search' ? searchSections : [$('about-panel')];
+      for (const section of sections) {
+        section.getAnimations().forEach(animation => animation.cancel());
+        section.animate([
+          { opacity: 0, transform: 'translateY(8px)' },
+          { opacity: 1, transform: 'translateY(0)' }
+        ], { duration: 320, easing: 'cubic-bezier(.22,.7,.25,1)' });
+      }
+      return;
+    }
+    const shapes = panelAnimationShapes(mode);
+    panel.animate(panelAnimationFrames(shapes), { duration: 650, easing: 'cubic-bezier(.45,0,.3,1)' });
+  }
+}
+function closePanel() {
+  if (activePanel === null) return;
+  const shapes = panelAnimationShapes(activePanel);
+  panel.getAnimations().forEach(animation => animation.cancel());
+  $('nav-' + activePanel).focus({preventScroll: true});
+  activePanel = null;
+  panel.inert = true;
+  $('nav-search').setAttribute('aria-pressed', 'false');
+  $('nav-about').setAttribute('aria-pressed', 'false');
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    panel.hidden = true;
+    return;
+  }
+  const exitAnimation = panel.animate(panelAnimationFrames(shapes, true),
+    { duration: 550, easing: 'cubic-bezier(.45,0,.3,1)', fill: 'forwards' });
+  exitAnimation.onfinish = () => {
+    if (activePanel === null) panel.hidden = true;
+    exitAnimation.cancel();
+  };
+}
+$('nav-search').addEventListener('click', () => { if (!panel.hidden && activePanel === 'search') closePanel(); else showPanel('search'); });
+$('nav-about').addEventListener('click', () => { if (!panel.hidden && activePanel === 'about') closePanel(); else showPanel('about'); });
+$('panel-close').addEventListener('click', closePanel);
+const app = document.querySelector('.app');
+const grip = panel.querySelector('.panel-grip');
+const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+function setPanelBox(x, y, width, height) {
+  const leftLimit = 0;
+  const rightLimit = app.clientWidth - 8;
+  const bottomLimit = app.clientHeight - 8;
+  width = clamp(width, 320, rightLimit - leftLimit);
+  height = clamp(height, 380, bottomLimit - 8);
+  x = clamp(x, leftLimit, rightLimit - width);
+  y = clamp(y, 8, bottomLimit - height);
+  Object.assign(panel.style, {left: x+'px', top: y+'px', bottom: 'auto',
+    maxWidth: 'none', width: width+'px', height: height+'px'});
+}
+function fitPanel() {
+  if (!panel.hidden && panel.style.width) {
+    setPanelBox(panel.offsetLeft, panel.offsetTop, panel.offsetWidth, panel.offsetHeight);
+  }
+}
+function resizeFromCorner(x, y, width, height) {
+  setPanelBox(x, y, Math.min(width, app.clientWidth - 8 - x),
+    Math.min(height, app.clientHeight - 8 - y));
+}
+function bindPanelGesture(handle, mode) {
+  let start = null;
+  handle.addEventListener('pointerdown', event => {
+    if (!event.isPrimary || event.button !== 0 || event.target.closest('#panel-close')) return;
+    panel.getAnimations().forEach(animation => animation.cancel());
+    event.preventDefault();
+    handle.setPointerCapture(event.pointerId);
+    start = {px: event.clientX, py: event.clientY, x: panel.offsetLeft, y: panel.offsetTop,
+      width: panel.offsetWidth, height: panel.offsetHeight};
+  });
+  handle.addEventListener('pointermove', event => {
+    if (!start || !handle.hasPointerCapture(event.pointerId)) return;
+    const dx = event.clientX - start.px, dy = event.clientY - start.py;
+    if (mode === 'move') setPanelBox(start.x + dx, start.y + dy, start.width, start.height);
+    else resizeFromCorner(start.x, start.y, start.width + dx, start.height + dy);
+  });
+  handle.addEventListener('lostpointercapture', () => { start = null; });
+}
+bindPanelGesture(panel.querySelector('.head'), 'move');
+bindPanelGesture(grip, 'corner');
+grip.addEventListener('keydown', event => {
+  const delta = {ArrowLeft: [-10,0], ArrowRight: [10,0], ArrowUp: [0,-10], ArrowDown: [0,10]}[event.key];
+  if (!delta) return;
+  event.preventDefault();
+  resizeFromCorner(panel.offsetLeft, panel.offsetTop, panel.offsetWidth + delta[0], panel.offsetHeight + delta[1]);
+});
+window.addEventListener('resize', fitPanel);
+new ResizeObserver(() => {
+  map.invalidateSize({pan: false, debounceMoveend: true});
+}).observe($('map'));
+loadPinSources().then(() => { pinIcons.clear(); render(); });
+frameCity($('city').value, false);
+$('progress').textContent = '已載入 ' + originalCases.filter(r => coordsFor(r)).length.toLocaleString('zh-TW') + ' 筆案件位置。數字泡泡可點選放大。';
+requestAnimationFrame(() => { if (activePanel === null) showPanel('search'); });
+</script>
+</body></html>
