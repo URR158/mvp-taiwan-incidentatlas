@@ -288,6 +288,17 @@
   overflow-y: auto !important;
   overflow-x: hidden;
 }
+/* Keep the scroll area usable while the options enter, and reveal its track
+   after the menu has opened. The reserved space prevents a layout shift. */
+.atlas-filter-menu[data-glass-popup]:is([data-glass-arriving], [data-starting-style]) [data-glass-list] {
+  scrollbar-color: transparent transparent !important;
+}
+.atlas-filter-menu[data-glass-popup]:is([data-glass-arriving], [data-starting-style]) [data-glass-list]::-webkit-scrollbar-track,
+.atlas-filter-menu[data-glass-popup]:is([data-glass-arriving], [data-starting-style]) [data-glass-list]::-webkit-scrollbar-thumb {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
 .atlas-filter-menu [role^="menuitem"] { font-size: 15px; flex-shrink: 0; }
 .atlas-filter-menu [aria-checked="true"] { background: #e1e1e36b; color: #29292b; }
 .atlas-filter-menu [data-highlighted] { background: #e1e1e3b3; }
