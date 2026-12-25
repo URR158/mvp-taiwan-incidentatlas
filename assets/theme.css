@@ -27,6 +27,108 @@
   box-shadow: inset 0 1px 0 #ffffffcc;
 }
 .case-count b { color: var(--ui-ink); }
+.side .head { padding-right: 112px; min-height: 166px; }
+.head h1 { word-break: keep-all; }
+@media (max-width: 760px) {
+  .side .head { align-items: center; padding-right: 103px; padding-top: 22px; }
+}
+#reset-filters {
+  position: absolute;
+  top: 12px;
+  right: 46px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid #ffffffcb;
+  border-radius: 999px;
+  background: linear-gradient(#ffffffc9, #ffffff70);
+  box-shadow: inset 0 1px 2px #fff, 0 2px 5px #25253012;
+  color: #39393e;
+  font: 600 12px system-ui, sans-serif;
+  cursor: pointer;
+}
+#reset-filters:hover { background: white; }
+#reset-filters:active { transform: scale(.96); }
+.case-count {
+  position: absolute;
+  right: 12px;
+  bottom: 15px;
+  width: 94px;
+  text-align: center;
+}
+.distribution { position: relative; margin-bottom: 4px; }
+.distribution > button {
+  position: relative;
+  appearance: none;
+  display: block;
+  width: 36px;
+  height: 36px;
+  margin: auto;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid #fff;
+  box-shadow: 0 1px 2px #45455912, 0 0 0 1px #ffffff47;
+  cursor: help;
+  transition: transform .22s ease;
+}
+.distribution canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.distribution > button::before {
+  content: '';
+  position: absolute;
+  inset: -7px;
+}
+.distribution > button::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(145deg, #ffffff38, transparent 55%);
+  box-shadow: inset 0 1px 2px #ffffff80;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .distribution > button:is(:hover, :focus-visible) { transform: scale(1.06); }
+}
+.distribution [role="tooltip"] {
+  display: none;
+  position: absolute;
+  right: 100%;
+  top: -40px;
+  z-index: 2;
+  padding: 9px 14px;
+  border: 1px solid var(--ui-line);
+  border-radius: 14px;
+  background: #fff;
+  color: var(--ui-ink);
+  text-align: left;
+  line-height: 1.8;
+  box-shadow: 0 5px 16px #24262b18;
+}
+.distribution:is(:hover, :focus-within) [role="tooltip"] { display: block; }
+.feature-region { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+.feature-distribution { flex: none; margin: 0 4px 0 auto; }
+.feature-distribution [role="tooltip"] {
+  top: 0;
+  font: 12px/1.8 system-ui, sans-serif;
+  white-space: nowrap;
+}
+.feature-distribution small { display: block; color: var(--ui-muted); margin-top: 3px; }
+.distribution [role="tooltip"] div::before {
+  content: '';
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 7px;
+  border-radius: 50%;
+  background: var(--slice);
+}
 .eyebrow, .sub, .case-count { color: #68686d; }
 .filters { background: #eaeaecb8; border-bottom-color: #d2d2d680; }
 .summary, .progress, .empty, .meta, .place { color: var(--ui-muted); }
@@ -151,6 +253,11 @@
 .atlas-district-slot { grid-column: 1 / -1; }
 .atlas-kind-trigger { display: inline-flex; align-items: center; justify-content: space-between; gap: 8px; height: 40px; border: 1px solid; cursor: pointer; }
 .atlas-kind-trigger .atlas-filter-label { flex: 1; text-align: left; }
+.atlas-kind-trigger .atlas-filter-label,
+.atlas-kind-menu .atlas-kind-row label > span {
+  color: #000;
+  -webkit-text-fill-color: #000;
+}
 .atlas-kind-trigger svg { width: 16px; height: 16px; }
 .atlas-kind-row { padding: 8px 14px; }
 .atlas-kind-row > div { width: 100%; }
@@ -174,6 +281,12 @@
 .atlas-filter-menu { z-index: 1000; border: 0; color: #424249; font-family: inherit; }
 .atlas-filter-menu [data-glass-list] {
   max-height: min(280px, 40dvh); overflow-y: auto; overscroll-behavior: contain;
+}
+/* Long filters must scroll before offscreen options finish entering. The kit
+   otherwise sets overflow:hidden on the list for the whole arrival queue. */
+.atlas-filter-menu[data-glass-popup][data-glass-arriving] [data-glass-list] {
+  overflow-y: auto !important;
+  overflow-x: hidden;
 }
 .atlas-filter-menu [role^="menuitem"] { font-size: 15px; flex-shrink: 0; }
 .atlas-filter-menu [aria-checked="true"] { background: #e1e1e36b; color: #29292b; }
