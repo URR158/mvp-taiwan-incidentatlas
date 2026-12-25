@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <title>臺灣事故宅地圖</title>
+  <link rel="preload" href="https://vector.openstreetmap.org/styles/shortbread/colorful.json" as="fetch" crossorigin>
   <link rel="preload" href="fonts/GenRyuMin2TW-B-title.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.1/dist/maplibre-gl.css">
@@ -11,6 +12,12 @@
     @font-face {
       font-family: "Source Han Serif TW";
       src: url("./fonts/SourceHanSerifTW-Bold.otf") format("opentype");
+      font-weight: 700;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Source Han Serif TW";
+      src: url("fonts/AtlasSerifTW-Bold.woff2") format("woff2");
       font-weight: 700;
       font-display: swap;
     }
@@ -63,6 +70,12 @@
     @font-face {
       font-family: "Source Han Serif TW";
       src: url("./fonts/SourceHanSerifTW-Light.otf") format("opentype");
+      font-weight: 300;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Source Han Serif TW";
+      src: url("fonts/AtlasSerifTW-Light.woff2") format("woff2");
       font-weight: 300;
       font-display: swap;
     }
@@ -228,8 +241,17 @@
   <aside class="side" id="side-panel" aria-label="案件查詢" hidden inert>
     <header class="head">
       <button class="panel-close" id="panel-close" type="button" aria-label="收合面板">×</button>
-      <div><h1>臺灣事故宅地圖</h1><div class="eyebrow" lang="en">Taiwan incident atlas</div><div class="sub">搜尋案件、瀏覽各縣市事故紀錄</div></div>
-      <div class="case-count"><b id="total">—</b> 件案件</div>
+      <button id="reset-filters" type="button" title="清除篩選並回到全臺地圖">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></svg>Reset
+      </button>
+      <div><h1>臺灣<wbr>事故宅地圖</h1><div class="eyebrow" lang="en">Taiwan incident atlas</div><div class="sub">搜尋案件、瀏覽各縣市事故紀錄</div></div>
+      <div class="case-count">
+        <div class="distribution">
+          <button type="button" id="case-pie" aria-label="事故種類分布" aria-describedby="case-legend"><canvas width="144" height="144" aria-hidden="true"></canvas></button>
+          <div id="case-legend" role="tooltip"></div>
+        </div>
+        <div><b id="total">—</b> 件案件</div>
+      </div>
     </header>
     <section class="filters"><div class="search"><input id="query" placeholder="搜尋標題、地址、種類、備註…" autocomplete="off"></div><div class="selectors"><select id="city"><option value="">所有縣市</option></select>
       <details class="kind-picker" id="kind-picker">
@@ -265,9 +287,41 @@ const jinxinCases=originalCases.filter(r=>r.id.startsWith('manual:jinxin-'));
 const jinxinFeature=jinxinCases.length ? {...jinxinCases[0],id:'feature:jinxin',title:'錦新大樓歷史事件專欄',causeTitle:'錦新大樓歷史事件專欄',kind:[...new Set(jinxinCases.flatMap(r=>r.kind.split(/[、，,]/)))].join('、'),causeSummary:jinxinCases.map(r=>[r.title,r.causeTitle,r.causeSummary,r.incidentTime].join(' ')).join(' '),events:jinxinCases} : null;
 const all=jinxinFeature ? [...originalCases.filter(r=>!r.id.startsWith('manual:jinxin-')),jinxinFeature] : originalCases;
 
-const overviewCenter = [24.0, 120.4], overviewZoom = 7;
-const regionalMapBounds = L.latLngBounds([20.51, 115.324], [27.39, 125.476]);
-const map=L.map('map',{zoomControl:false,minZoom:overviewZoom,maxZoom:19,maxBounds:regionalMapBounds,maxBoundsViscosity:1}).setView(overviewCenter,overviewZoom);L.control.zoom({position:'bottomright'}).addTo(map);
+const map = L.map('map', {
+  zoomControl: false, maxZoom: 19, maxBoundsViscosity: 1,
+  trackResize: false // The container observer updates size and bounds together.
+});
+let overviewCenter, overviewZoom;
+function fitMapViewport() {
+  const firstView = overviewZoom === undefined;
+  const previousZoom = firstView ? null : map.getZoom();
+  const atOverview = firstView || previousZoom === overviewZoom;
+  const center = firstView ? null : map.getCenter();
+  if (!firstView) {
+    map.setMaxBounds(null);
+    map.invalidateSize({animate: false});
+  }
+  const size = map.getSize();
+  // Keep the island in view on short screens and clear of the desktop panel.
+  overviewCenter = [24, size.x <= 760 ? 120.95 : 120.4];
+  const scale = Math.min(size.x / 310, size.y / 500);
+  overviewZoom = Math.max(0, Math.min(19, 7 + Math.floor(Math.log2(scale))));
+  const origin = map.project(overviewCenter, overviewZoom);
+  const half = size.divideBy(2);
+  const bounds = L.latLngBounds(
+    map.unproject(origin.subtract(half), overviewZoom),
+    map.unproject(origin.add(half), overviewZoom)
+  );
+  // Lower the limit before zooming out, raise it after zooming in so Leaflet
+  // doesn't launch a second zoom animation during a resize.
+  if (overviewZoom < map.getMinZoom()) map.setMinZoom(overviewZoom);
+  map.setView(atOverview ? overviewCenter : center,
+    atOverview ? overviewZoom : Math.max(previousZoom, overviewZoom), {animate: false});
+  map.setMinZoom(overviewZoom);
+  map.setMaxBounds(bounds);
+}
+fitMapViewport();
+L.control.zoom({position:'bottomright'}).addTo(map);
 // Sample the moving base map, not hundreds of pin nodes, and stop sampling at rest.
 map.getPane('markerPane').setAttribute('data-glass-skip', '');
 let mapGlassLive = false, mapGlassTimer;
@@ -283,24 +337,37 @@ function refreshMapGlass() {
   }, 180);
 }
 map.on('move zoom resize', refreshMapGlass);
-map.on('popupopen', event => window.dispatchEvent(new CustomEvent('atlas-popup-open', { detail: event.popup.getElement() })));
+map.on('popupopen', event => {
+  const popup = event.popup.getElement();
+  const chart = popup.querySelector('.feature-distribution');
+  if (chart) showFeatureDistribution(chart, jinxinFeature.events);
+  window.dispatchEvent(new CustomEvent('atlas-popup-open', { detail: popup }));
+});
 map.on('popupclose', event => window.dispatchEvent(new CustomEvent('atlas-popup-close', { detail: event.popup.getElement() })));
-// Geographic crop matching the Taiwan overview: nearby China, Japan and the
-// northern Philippines remain visible. The outer frame bounds the whole
-// regional map, leaving room to pan around Taiwan when zoomed in.
-map.getContainer().style.background = '#c1dff0';
-function cropRegionalBaseMap() {
-  const nw = map.latLngToLayerPoint(regionalMapBounds.getNorthWest());
-  const se = map.latLngToLayerPoint(regionalMapBounds.getSouthEast());
-  map.getPane('tilePane').style.clipPath = `polygon(${nw.x}px ${nw.y}px, ${se.x}px ${nw.y}px, ${se.x}px ${se.y}px, ${nw.x}px ${se.y}px)`;
-}
-map.on('move zoomend resize', cropRegionalBaseMap);
-cropRegionalBaseMap();
 const tileSources=[
   {url:'https://tile.openstreetmap.org/{z}/{x}/{y}.png',label:'OpenStreetMap'},
   {url:'https://tile.openstreetmap.de/{z}/{x}/{y}.png',label:'OpenStreetMap Deutschland'}
-];let tileSourceIndex=-1,activeTileLayer=null;
-function installTiles(index){tileSourceIndex=index;let errors=0;const layer=L.tileLayer(tileSources[index].url,{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'});activeTileLayer=layer;layer.on('tileerror',()=>{errors++;if(errors>=2&&tileSourceIndex===index&&index<tileSources.length-1){map.removeLayer(layer);$('progress').textContent='主要底圖無法連線，正在切換備用地圖…';installTiles(index+1)}});layer.on('tileload load', refreshMapGlass);layer.on('load',()=>{if(tileSourceIndex===index&&$('progress').textContent.includes('底圖'))$('progress').textContent=`底圖已載入：${tileSources[index].label}`});layer.addTo(map)}
+];
+function installTiles(index) {
+  let errors = 0;
+  const layer = L.tileLayer(tileSources[index].url, {
+    maxZoom: 19,
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+  });
+  layer.on('tileerror', () => {
+    if (++errors < 2 || !map.hasLayer(layer) || index === tileSources.length - 1) return;
+    map.removeLayer(layer);
+    $('progress').textContent = '主要底圖無法連線，正在切換備用地圖…';
+    installTiles(index + 1);
+  });
+  layer.on('tileload load', refreshMapGlass);
+  layer.on('load', () => {
+    if (map.hasLayer(layer) && $('progress').textContent.includes('底圖')) {
+      $('progress').textContent = `底圖已載入：${tileSources[index].label}`;
+    }
+  });
+  layer.addTo(map);
+}
 
 async function installShortbread() {
   const styleUrl = 'https://vector.openstreetmap.org/styles/shortbread/colorful.json';
@@ -358,7 +425,8 @@ function categoriesFor(kind = '') {
   }
   return categories.size ? [...categories] : ['其他'];
 }
-const categoriesById = new Map(all.map(r => [r.id, categoriesFor(r.kind)]));
+const categoriesById = new Map(originalCases.map(r => [r.id, categoriesFor(r.kind)]));
+if (jinxinFeature) categoriesById.set(jinxinFeature.id, categoriesFor(jinxinFeature.kind));
 cities.forEach(x=>{const o=document.createElement('option');o.value=x;o.textContent=x;$('city').append(o)});
 function updateDistrictOptions() {
   const city = $('city').value;
@@ -378,10 +446,8 @@ for (const kind of kinds) {
   label.append(input, kind);
   $('kind-options').append(label);
 }
-$('total').textContent=originalCases.length.toLocaleString('zh-TW');
 function coordsFor(r){if(r.lat!==undefined&&r.lat!==null&&r.lat!==''&&r.lon!==undefined&&r.lon!==null&&r.lon!==''){const lat=Number(r.lat),lon=Number(r.lon);if(Number.isFinite(lat)&&Number.isFinite(lon))return{lat,lon,accuracy:r.accuracy||'資料內座標'}}return null}
 function isApprox(r) { return r.geoLevel?.includes('概略') || false }
-function locatedCount() { return all.filter(r => coordsFor(r)).length }
 function caseTitle(record) {
   if (record.causeTitle) return record.causeTitle;
   const kind = record.kind?.trim() || '未明';
@@ -464,7 +530,17 @@ function popup(r) {
       const links = sources.map((source, index) => `<a data-article-action data-action-label="來源${index + 1}" href="${esc(source.url)}" title="${esc(source.title || '原始來源')}" target="_blank" rel="noopener">來源${index + 1}</a>`).join('');
       return `<section class="event"><time>${esc(e.incidentTime)}</time><h4>${esc(e.causeTitle)}</h4><p>${esc(e.causeSummary)}</p><p>${esc(e.note || '')}</p><div class="feature-source-actions" role="group" aria-label="${esc(e.causeTitle)}的來源">${links}</div></section>`;
     }).join('');
-    return `<div class="popup feature-popup"><table><caption>錦新大樓歷史事件專欄</caption><tbody><tr class="popup-region"><th>縣市與<br>行政區域</th><td>${esc(r.city)}　${esc(r.district)}</td></tr><tr><th>詳細地點</th><td>${esc(r.address)}</td></tr><tr><th>事件數</th><td>${r.events.length} 筆</td></tr></tbody></table>${events}</div>`;
+    return `<div class="popup feature-popup"><table><caption>錦新大樓歷史事件專欄</caption><tbody>
+      <tr class="popup-region"><th>縣市與<br>行政區域</th><td>
+        <div class="feature-region">
+          <span>${esc(r.city)}　${esc(r.district)}</span>
+          <div class="distribution feature-distribution">
+            <button type="button" class="feature-pie" aria-label="錦新大樓事件種類分布" aria-describedby="feature-legend"><canvas width="144" height="144" aria-hidden="true"></canvas></button>
+            <div id="feature-legend" role="tooltip"></div>
+          </div>
+        </div>
+      </td></tr>
+      <tr><th>詳細地點</th><td>${esc(r.address)}</td></tr><tr><th>事件數</th><td>${r.events.length} 筆</td></tr></tbody></table>${events}</div>`;
   }
   const rows = [
     ['詳細地點', (r.address || '未提供') + (r.district ? '（' + r.district + '）' : '')]
@@ -536,7 +612,7 @@ function showPin(r) {
     return;
   }
   const marker = L.marker([pos.lat,pos.lon], {icon, title:caseTitle(r)+' · '+r.geoLevel, zIndexOffset:r.events ? 1000000 : 0});
-  marker.bindPopup(popup(r), {className: 'case-popup'}).addTo(markers);
+  marker.bindPopup(() => popup(r), {className: 'case-popup'}).addTo(markers);
   markerById.set(r.id,marker);
 }
 function caseTags(record, withIcons = false) {
@@ -548,19 +624,165 @@ function caseTags(record, withIcons = false) {
     return '<span class="kind-with-icon">' + tag + '<img src="' + esc(iconSources[category]) + '" alt=""></span>';
   }).join('');
 }
+const pieColors = {意外:'#94debe', 他殺:'#000000', 自殺:'#94bdf9', 其他:'#d3d3d3', 火災:'#ed4545'};
+const pieContext = $('case-pie').querySelector('canvas').getContext('2d');
+const piePalette = Object.values(pieColors);
+let cancelPanelPie, displayedShares = [], targetShares = [];
+function drawPie(shares, ctx = pieContext) {
+  const radius = ctx.canvas.width / 2;
+  ctx.fillStyle = '#efeff2';
+  ctx.fillRect(0, 0, radius * 2, radius * 2);
+  let angle = -Math.PI / 2;
+  for (const [i, share] of shares.entries()) {
+    if (!share) continue;
+    const end = angle + share * Math.PI * 2;
+    const gap = share === 1 ? 0 : Math.min(.025, share * .75);
+    ctx.beginPath();
+    ctx.moveTo(radius, radius);
+    ctx.arc(radius, radius, radius, angle + gap, end);
+    ctx.fillStyle = piePalette[i];
+    ctx.fill();
+    angle = end;
+  }
+}
+function animatePie(opening = false) {
+  cancelPanelPie?.();
+  if (panelAnimation) {
+    displayedShares = targetShares.map(() => 0);
+    drawPie(displayedShares);
+    return;
+  }
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || panel.hidden) {
+    displayedShares = targetShares;
+    drawPie(targetShares);
+    return;
+  }
+  const from = opening ? targetShares.map(() => 0) : displayedShares;
+  cancelPanelPie = transitionPie(pieContext, from, targetShares, opening ? 720 : 460);
+}
+function transitionPie(ctx, from, to, duration) {
+  // Start on the first available frame after the result list has been laid out.
+  let start;
+  function paint(now) {
+    if (!ctx.canvas.isConnected) return;
+    start ??= now;
+    const t = Math.min(1, (now - start) / duration);
+    const progress = t * t * (3 - 2 * t);
+    const shares = t === 1 ? to : to.map((share, i) =>
+      from[i] + (share - from[i]) * progress);
+    drawPie(shares, ctx);
+    if (ctx === pieContext) displayedShares = shares;
+    if (t < 1) frame = requestAnimationFrame(paint);
+  }
+  let frame = requestAnimationFrame(paint);
+  return () => cancelAnimationFrame(frame);
+}
+function fillDistribution(tooltip, counts, total) {
+  const legend = document.createDocumentFragment();
+  for (const [kind, color] of Object.entries(pieColors)) {
+    const count = counts[kind];
+    const row = document.createElement('div');
+    row.style.setProperty('--slice', color);
+    row.textContent = (kind === '其他' ? '不明' : kind) + ' ' + count.toLocaleString('zh-TW') + ' 件';
+    legend.append(row);
+  }
+  tooltip.replaceChildren(legend);
+  return Object.keys(pieColors).map(kind => total ? counts[kind] / total : 0);
+}
+function showFeatureDistribution(chart, events) {
+  const counts = Object.fromEntries(kinds.map(kind => [kind, 0]));
+  for (const event of events) counts[categoriesById.get(event.id)[0]]++;
+  const legend = chart.querySelector('[role="tooltip"]');
+  const shares = fillDistribution(legend, counts, events.length);
+  const note = document.createElement('small');
+  note.textContent = '2010 年雙屍案計入他殺';
+  legend.append(note);
+  const ctx = chart.querySelector('canvas').getContext('2d');
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    drawPie(shares, ctx);
+    return;
+  }
+  transitionPie(ctx, shares.map(() => 0), shares, 720);
+}
+function updateDistribution(counts, total) {
+  $('total').textContent = total.toLocaleString('zh-TW');
+  const shares = fillDistribution($('case-legend'), counts, total);
+  if (shares.some((value, i) => value !== targetShares[i])) {
+    targetShares = shares;
+    animatePie();
+  }
+}
+function resultCard(r) {
+  const title = esc(caseTitle(r));
+  return `<article class="item ${r.events ? 'feature' : ''}" data-id="${esc(r.id)}" role="button" tabindex="0" aria-label="${title}">
+      <div class="item-content">${r.events ? '<span class="feature-label">特別專欄 · 錦新大樓</span>' : ''}
+        <h3>${title}</h3>
+        <div class="meta">${caseTags(r)}</div>
+        <div class="place">${esc(r.address||'未提供詳細地址')}</div>${r.events ? '<div class="feature-count">收錄 ' + r.events.length + ' 起事件 · 點選查看完整紀錄 →</div>' : ''}${isApprox(r)?'<span class="precision">'+esc(r.geoLevel)+' · 參考位置</span>':''}</div>
+      <div class="item-location"><span>${esc(r.city||'')}</span><span>${esc(r.district||'')}</span></div>
+    </article>`;
+}
+
+const results = $('results');
+function renderResults(rows) {
+  $('shown').textContent = `顯示 ${rows.length.toLocaleString('zh-TW')} 筆`;
+  if (!rows.length) {
+    results.innerHTML = '<div class="empty">找不到符合的事故紀錄</div>';
+    return;
+  }
+
+  // Markers and totals use the complete selection. Only build the first screen
+  // synchronously, then fill the list in short batches between interactions.
+  const batchSize = 24;
+  results.innerHTML = rows.slice(0, batchSize).map(resultCard).join('');
+  let next = batchSize;
+  function appendBatch() {
+    if (rows !== visibleCases) return;
+    const batch = rows.slice(next, next + batchSize);
+    results.insertAdjacentHTML('beforeend', batch.map(resultCard).join(''));
+    next += batch.length;
+    if (next < rows.length) scheduleBatch();
+  }
+  function scheduleBatch() {
+    if (window.requestIdleCallback) requestIdleCallback(appendBatch, {timeout: 120});
+    else requestAnimationFrame(appendBatch);
+  }
+  if (next < rows.length) scheduleBatch();
+}
+
 function render() {
   const q = $('query').value.trim().toLocaleLowerCase();
   const city = $('city').value;
   const district = $('district').value;
-  const rows = orderedCases.filter(r => {
+  const counts = Object.fromEntries(kinds.map(kind => [kind, 0]));
+  let count = 0;
+  function countMatch(r, featureTitle = '') {
     const categories = categoriesById.get(r.id);
     if (city && regionOf(r.city) !== city) return false;
     if (district && (r.district || '').trim() !== district) return false;
-    if (selectedKinds.size && !categories.some(category => selectedKinds.has(category))) return false;
-    return !q || [caseTitle(r), r.causeSummary, r.title, r.kind, ...categories, r.address,
-      r.currentAddress, r.district, r.city, r.note].join(' ').toLocaleLowerCase().includes(q);
-  });
-  $('shown').textContent=`顯示 ${rows.length.toLocaleString('zh-TW')} 筆`;$('results').innerHTML=rows.map(r=>`<article class="item ${r.events ? 'feature' : ''}" data-id="${esc(r.id)}" role="button" tabindex="0" aria-label="${esc(caseTitle(r))}"><div class="item-content">${r.events ? '<span class="feature-label">特別專欄 · 錦新大樓</span>' : ''}<h3>${esc(caseTitle(r))}</h3><div class="meta">${caseTags(r)}</div><div class="place">${esc(r.address||'未提供詳細地址')}</div>${r.events ? '<div class="feature-count">收錄 ' + r.events.length + ' 起事件 · 點選查看完整紀錄 →</div>' : ''}${isApprox(r)?'<span class="precision">'+esc(r.geoLevel)+' · 參考位置</span>':''}</div><div class="item-location"><span>${esc(r.city||'')}</span><span>${esc(r.district||'')}</span></div></article>`).join('')||'<div class="empty">找不到符合的事故紀錄</div>';visibleCases = rows;
+    // Count a multi-category incident once, preferring a selected category.
+    const kind = selectedKinds.size ? categories.find(category => selectedKinds.has(category)) : categories[0];
+    if (!kind) return false;
+    if (q && ![featureTitle, caseTitle(r), r.causeSummary, r.title, r.kind, ...categories, r.address,
+      r.currentAddress, r.district, r.city, r.note].join(' ').toLocaleLowerCase().includes(q)) return false;
+    counts[kind]++;
+    count++;
+    return true;
+  }
+  // The special feature groups several incidents into one result card.
+  const rows = [];
+  for (const r of orderedCases) {
+    const before = count;
+    if (r.events) {
+      for (const event of r.events) countMatch(event, r.title);
+    } else {
+      countMatch(r);
+    }
+    if (count > before) rows.push(r);
+  }
+  updateDistribution(counts, count);
+  visibleCases = rows;
+  renderResults(rows);
   focusedCase = null;
   drawMarkers();
   window.dispatchEvent(new Event('atlas-filters-state'));
@@ -689,6 +911,18 @@ function frameCity(city, animate, district = '') {
   }
 }
 $('query').addEventListener('input', render);
+$('reset-filters').addEventListener('click', () => {
+  $('query').value = '';
+  $('city').value = '';
+  updateDistrictOptions();
+  picker.open = false;
+  map.closePopup();
+  frameCity('', true);
+  $('results').scrollTop = 0;
+  selectedKinds.clear();
+  syncKinds();
+  render();
+});
 $('kind-options').addEventListener('change', event => {
   const input = event.target;
   const allKinds = $('kind-all');
@@ -696,14 +930,18 @@ $('kind-options').addEventListener('change', event => {
   else if (input.checked) selectedKinds.add(input.value);
   else selectedKinds.delete(input.value);
   if (selectedKinds.size === kinds.length) selectedKinds.clear();
+  syncKinds();
+  render();
+});
+function syncKinds() {
+  const allKinds = $('kind-all');
   allKinds.checked = selectedKinds.size === 0;
   if (allKinds.checked) {
     for (const option of $('kind-options').querySelectorAll('input[value]')) option.checked = false;
   }
   const names = kinds.filter(kind => selectedKinds.has(kind));
   $('kind-summary').textContent = names.length > 2 ? '已選 ' + names.length + ' 種' : names.join('、') || '事故種類';
-  render();
-});
+}
 document.addEventListener('pointerdown', event => {
   if (picker.open && !picker.contains(event.target)) picker.open = false;
 });
@@ -756,6 +994,7 @@ function animatePanel(shapes, closing = false) {
   animation.onfinish = () => {
     if (closing && activePanel === null) panel.hidden = true;
     stopPanelAnimation();
+    if (activePanel === 'search' && targetShares.length) animatePie(true);
   };
 }
 function panelAnimationShapes(mode) {
@@ -842,6 +1081,7 @@ function showPanel(mode) {
   fitPanel();
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
     if (!opening) {
+      if (mode === 'search' && targetShares.length) animatePie(true);
       const sections = mode === 'search' ? searchSections : [$('about-panel')];
       for (const section of sections) {
         section.getAnimations().forEach(animation => animation.cancel());
@@ -854,6 +1094,7 @@ function showPanel(mode) {
     }
     const shapes = panelAnimationShapes(mode);
     animatePanel(shapes);
+    if (mode === 'search' && targetShares.length) animatePie(true);
   }
 }
 function closePanel() {
@@ -903,7 +1144,7 @@ function resizeFromCorner(x, y, width, height) {
 function bindPanelGesture(handle, mode) {
   let start = null;
   handle.addEventListener('pointerdown', event => {
-    if (!event.isPrimary || event.button !== 0 || event.target.closest('#panel-close')) return;
+    if (!event.isPrimary || event.button !== 0 || event.target.closest('button')) return;
     stopPanelAnimation();
     event.preventDefault();
     handle.setPointerCapture(event.pointerId);
@@ -928,10 +1169,17 @@ grip.addEventListener('keydown', event => {
 });
 window.addEventListener('resize', fitPanel);
 new ResizeObserver(() => {
-  map.invalidateSize({pan: false, debounceMoveend: true});
+  const size = map.getSize();
+  const container = map.getContainer();
+  if (container.clientWidth && container.clientHeight &&
+      (size.x !== container.clientWidth || size.y !== container.clientHeight)) fitMapViewport();
 }).observe($('map'));
-loadPinSources().then(() => { pinIcons.clear(); render(); });
-frameCity($('city').value, false);
+render();
+loadPinSources().then(() => {
+  if (!pinIcons.size) return;
+  pinIcons.clear();
+  drawMarkers();
+});
 $('progress').textContent = '已載入 ' + originalCases.filter(r => coordsFor(r)).length.toLocaleString('zh-TW') + ' 筆案件位置。數字泡泡可點選放大。';
 requestAnimationFrame(() => { if (activePanel === null) showPanel('search'); });
 window.dispatchEvent(new Event('atlas-filters-ready'));
